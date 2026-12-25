@@ -1,0 +1,17 @@
+{
+  "name": "bs-gym-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BS Gym Center member registration and owner dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

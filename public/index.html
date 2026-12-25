@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>BS Gym Center — Bhongaon</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="BS Gym Center home">
+      <span class="brand-mark">BS</span>
+      <span>BS <b>GYM CENTER</b><small>BHONGAON · MAINPURI</small></span>
+    </a>
+    <button class="button button-outline button-small" id="ownerToggle" type="button">Owner login</button>
+  </header>
+  <main>
+    <section class="hero" id="homeView">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> STRONGER STARTS HERE</p>
+        <h1>Make your next move<br><em>your strongest.</em></h1>
+        <p class="intro">Train with purpose at BS Gym Center. Join our community in Bhongaon and take the first step today.</p>
+        <a class="button" href="#registration">Register for membership <span aria-hidden="true">↗</span></a>
+        <p class="microcopy">Choose your plan. The gym team will confirm your registration and payment.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit"></div><div class="art-ring"></div>
+        <div class="art-label">BUILT<br>BY YOU</div>
+        <div class="art-base"></div>
+      </div>
+    </section>
+    <section class="features" aria-label="Membership highlights">
+      <div><span>01</span><b>TRAIN YOUR WAY</b><small>Plans to fit your routine</small></div>
+      <div><span>02</span><b>LOCAL COMMUNITY</b><small>Your gym in Bhongaon</small></div>
+      <div><span>03</span><b>REAL PROGRESS</b><small>One session at a time</small></div>
+    </section>
+    <section class="form-section" id="registration">
+      <div class="section-heading">
+        <p class="eyebrow">YOUR MEMBERSHIP STARTS HERE</p>
+        <h2>Join the gym.</h2>
+        <p>Complete the form and the owner will review your registration.</p>
+      </div>
+      <form id="registrationForm" class="form-card">
+        <div class="form-grid">
+          <label class="field field-wide">Full name <span>*</span><input name="name" autocomplete="name" maxlength="100" placeholder="e.g. Rahul Kumar" required></label>
+          <label class="field">WhatsApp mobile number <span>*</span><input name="phone" inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" required></label>
+          <div class="field-row">
+            <label class="field">Age <span>*</span><input name="age" type="number" min="10" max="90" required></label>
+            <label class="field">Gender <span>*</span><select name="gender" required><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></label>
+          </div>
+          <label class="field field-wide">Address <span class="optional">OPTIONAL</span><input name="address" maxlength="300" placeholder="Village / Mohalla"></label>
+          <div class="field-row">
+            <label class="field">Membership plan <span>*</span><select name="plan" id="plan" required><option value="monthly">Monthly</option><option value="quarterly">3 Months</option><option value="halfyearly">6 Months</option><option value="yearly">Yearly</option></select></label>
+            <label class="field">Fee amount (₹) <span>*</span><input name="fee" id="fee" type="number" min="0" max="1000000" step="1" value="500" required></label>
+          </div>
+        </div>
+        <p class="form-error" id="registrationError" role="alert"></p>
+        <button class="button button-full" type="submit">Submit registration <span aria-hidden="true">→</span></button>
+        <p class="privacy-note">Your details are shared with the BS Gym Center owner to manage your membership.</p>
+      </form>
+    </section>
+    <section class="owner-view hidden" id="ownerView">
+      <div class="section-heading">
+        <p class="eyebrow">BS GYM CENTER</p>
+        <h2 id="ownerHeading">Owner login</h2>
+        <p id="ownerSubheading">Sign in to view and manage member registrations.</p>
+      </div>
+      <form class="form-card owner-login" id="loginForm">
+        <label class="field">Owner password<input type="password" name="password" autocomplete="current-password" required></label>
+        <p class="form-error" id="loginError" role="alert"></p>
+        <button class="button button-full" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="dashboard hidden" id="dashboard">
+        <div class="dashboard-top">
+          <div><p class="eyebrow">MEMBER OVERVIEW</p><h3>Registrations</h3></div>
+          <div class="dashboard-actions"><button class="button button-outline button-small" id="exportButton" type="button">Export CSV</button><button class="button button-outline button-small" id="logoutButton" type="button">Log out</button></div>
+        </div>
+        <div class="stats">
+          <article class="stat"><span>Total members</span><b id="totalCount">0</b></article>
+          <article class="stat"><span>Awaiting payment</span><b id="pendingCount">0</b></article>
+          <article class="stat"><span>Active</span><b id="activeCount">0</b></article>
+          <article class="stat"><span>Collected this month</span><b id="collectedCount">₹0</b></article>
+        </div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search by member name or mobile"></label>
+        <p class="form-error" id="dashboardError" role="alert"></p>
+        <div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>CONTACT</th><th>PLAN</th><th>FEE</th><th>JOINED</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="memberRows"></tbody></table></div>
+        <p class="empty-state hidden" id="emptyState">No registrations match your search.</p>
+      </div>
+    </section>
+    <section class="success-card hidden" id="successView" aria-live="polite">
+      <div class="success-icon">✓</div>
+      <p class="eyebrow">REGISTRATION RECEIVED</p>
+      <h2>You're on your way.</h2>
+      <p id="successMessage"></p>
+      <button class="button button-outline" id="newRegistration" type="button">Back to home</button>
+    </section>
+  </main>
+  <footer><span>BS GYM CENTER</span><span>BHONGAON · MAINPURI, U.P.</span></footer>
+  <div class="toast hidden" id="toast" role="status"></div>
+</body>
+</html>
