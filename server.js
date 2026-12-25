@@ -286,28 +286,60 @@ async function initializeDatabase(pool) {
   `);
 }
 
-async function start() {
+function readConfig(env = process.env) {
+  const required = ['DATABASE_URL', 'OWNER_PASSWORD', 'SESSION_SECRET'];
+  const missing = required.filter(key => !env[key] || !env[key].trim());
+  if (missing.length) {
+    throw new Error(`Missing required environment variable${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}.`);
+  }
+  if (env.SESSION_SECRET.length < 32) {
+    throw new Error('SESSION_SECRET must be at least 32 characters long.');
+  }
+  const port = Number(env.PORT || 3000);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT must be a valid port number between 1 and 65535.');
+  }
+  return {
+    databaseUrl: env.DATABASE_URL,
+    ownerPassword: env.OWNER_PASSWORD,
+    sessionSecret: env.SESSION_SECRET,
+    databaseSsl: env.DATABASE_SSL === 'true',
+    secureCookies: env.NODE_ENV === 'production',
+    port
+  };
+}
+
+async function start(env = process.env) {
+  const config = readConfig(env);
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    ssl: process.env.DATABASE_SSL === 'true' ? true : undefined
+    connectionString: config.databaseUrl,
+    ssl: config.databaseSsl ? true : undefined
   });
-  await initializeDatabase(pool);
-  const server = createServer({
-    pool,
-    ownerPassword: process.env.OWNER_PASSWORD,
-    sessionSecret: process.env.SESSION_SECRET,
-    secureCookies: process.env.NODE_ENV === 'production'
-  });
-  const port = Number(process.env.PORT || 3000);
-  server.listen(port, () => console.log(`BS Gym Center is listening on port ${port}`));
-  server.on('close', () => pool.end());
+  try {
+    await initializeDatabase(pool);
+    const server = createServer({
+      pool,
+      ownerPassword: config.ownerPassword,
+      sessionSecret: config.sessionSecret,
+      secureCookies: config.secureCookies
+    });
+    server.listen(config.port, () => console.log(`BS Gym Center is listening on port ${config.port}`));
+    server.on('close', () => pool.end());
+  } catch (error) {
+    await pool.end();
+    throw error;
+  }
 }
 
 if (require.main === module) {
   start().catch(error => {
-    console.error('Could not start BS Gym Center:', error.message);
+    console.error(`Could not start BS Gym Center: ${error.message || error.code || 'Unknown startup error'}`);
+    if (error.code) console.error(`Database/client error code: ${error.code}`);
+    if (error.syscall) console.error(`System call: ${error.syscall}`);
+    if (error.address) console.error(`Address: ${error.address}`);
+    if (error.port) console.error(`Port: ${error.port}`);
     process.exitCode = 1;
   });
 }
 
-module.exports = { createServer, initializeDatabase, plans, defaultFees };
+module.exports = { createServer, initializeDatabase, readConfig, plans, defaultFees };

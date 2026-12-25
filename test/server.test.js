@@ -1,9 +1,26 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createServer } = require('../server');
+const { createServer, readConfig } = require('../server');
 
 const ownerPassword = 'private-test-password';
 const sessionSecret = '0123456789abcdef0123456789abcdef';
+
+test('startup configuration errors identify missing or weak deployment settings', () => {
+  assert.throws(() => readConfig({}), /DATABASE_URL, OWNER_PASSWORD, SESSION_SECRET/);
+  assert.throws(() => readConfig({
+    DATABASE_URL: 'postgres://db.example/test',
+    OWNER_PASSWORD: 'private-test-password',
+    SESSION_SECRET: 'too-short'
+  }), /SESSION_SECRET must be at least 32 characters/);
+  assert.equal(readConfig({
+    DATABASE_URL: 'postgres://db.example/test',
+    OWNER_PASSWORD: 'private-test-password',
+    SESSION_SECRET: '0123456789abcdef0123456789abcdef',
+    NODE_ENV: 'production',
+    DATABASE_SSL: 'true',
+    PORT: '8080'
+  }).port, 8080);
+});
 
 async function startServer(pool) {
   const server = createServer({ pool, ownerPassword, sessionSecret });
